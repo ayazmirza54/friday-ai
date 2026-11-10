@@ -367,13 +367,15 @@ class ConversationSession:
                 await self._ws.send_json(event)
 
     async def _cancel_turn(self) -> None:
-        self._approvals.cancel_all()
+        # Cancel the task before touching its approval futures: resolving a
+        # future first would let the turn read it as an answer and carry on.
         if self._turn and not self._turn.done():
             self._turn.cancel()
             with suppress(asyncio.CancelledError, Exception):
                 await self._turn
             await self._emit({"type": "cancelled"})
             await self._emit({"type": "state", "state": "idle"})
+        self._approvals.cancel_all()
         self._turn = None
 
     async def _run_turn(self, conversation_id: str, text: str) -> None:

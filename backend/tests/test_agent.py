@@ -247,3 +247,27 @@ def test_offline_intents(text: str, tool: str) -> None:
 
 def test_tool_result_default() -> None:
     assert ToolResult("x").untrusted is False
+
+
+async def test_cancelling_while_awaiting_approval_stops_the_turn(services) -> None:
+    """A cancelled approval must end the turn, not count as a denial and continue."""
+    import asyncio
+
+    script = [
+        Completion(tool_calls=[call("run_command", command="make deploy")], stop_reason="tool_use"),
+        Completion(text="This must never be requested."),
+    ]
+    agent, provider = make_agent(services, script)
+    approvals = ApprovalBroker(timeout_seconds=5)
+    rec = Recorder()
+    task = asyncio.create_task(
+        agent.run_turn(services.store.create_conversation(), "deploy", rec, approvals)
+    )
+    while not rec.of("approval_request"):
+        await asyncio.sleep(0.01)
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    approvals.cancel_all()
+    assert len(provider.requests) == 1
+    assert services.store.list_audit()[0]["outcome"] == "cancelled"

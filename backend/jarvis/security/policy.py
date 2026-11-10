@@ -107,6 +107,6 @@ class ApprovalBroker:
         return True
 
     def cancel_all(self) -> None:
-        for future in self._pending.values():
-            if not future.done():
-                future.set_result(False)
+        """Abandon pending requests. Waiters see a cancellation, never an answer."""
+        for future in list(self._pending.values()):
+            future.cancel()
