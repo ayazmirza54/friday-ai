@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@theme {
+  --color-void: #03070d;
+  --color-deep: #06101c;
+  --color-panel: #0a1828;
+  --color-line: #12314a;
+  --color-arc: #22d3ee;
+  --color-arc-bright: #7df3ff;
+  --color-volt: #3b82f6;
+  --color-dim: #5d7f99;
+  --color-ink: #cfe9f7;
+  --color-warn: #fbbf24;
+  --color-danger: #fb7185;
+  --color-ok: #34d399;
+
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Code", "Cascadia Mono", Consolas, "SF Mono", ui-monospace, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 38%, rgb(34 211 238 / 0.09), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 85% 100%, rgb(59 130 246 / 0.08), transparent 70%),
+    var(--color-void);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* Faint engineering grid behind everything. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgb(34 211 238 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(34 211 238 / 0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 85%);
+}
+
+.selectable {
+  user-select: text;
+}
+
+.hud-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-dim);
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 1px solid var(--color-arc);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
